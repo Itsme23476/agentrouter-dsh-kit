@@ -1,0 +1,29 @@
+# Reference snippet — the AgentRouter provider block that belongs in
+# ~/.dsh/settings.yaml (DeepSeek Harness config). scripts/configure-dsh.mjs
+# writes this for you AND fills in the `models:` list from your live AgentRouter
+# account, so you normally never edit this by hand.
+#
+# The REAL API key is NOT here — dsh sends the placeholder credential and the
+# local proxy (proxy/proxy.mjs) injects your real key from proxy/.key.
+
+llm-pi-ai:
+  providers:
+    agentrouter:
+      displayName: AgentRouter
+      apiKeyEnv: AGENTROUTER_API_KEY   # resolved from ~/.dsh/.credentials.yaml (placeholder ok)
+      api: openai-completions
+      baseURL: http://127.0.0.1:8788/v1   # the local proxy, NOT agentrouter.org directly
+      compat:
+        supportsDeveloperRole: false
+        maxTokensField: max_tokens
+      models:
+        # Filled in live by configure-dsh.mjs from GET /v1/models, e.g.:
+        # - id: deepseek-v4.1-flash
+        # - id: gpt-6.2-sol
+
+# Optional: default model for new sessions (configure-dsh.mjs prefers a
+# deepseek model when present). All models are billed per token and draw down
+# your AgentRouter balance.
+agent-default-model:
+  provider: agentrouter
+  model: deepseek-v4.1-flash
