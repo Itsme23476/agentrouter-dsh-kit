@@ -70,6 +70,25 @@ Both the proxy and dsh must be running. Stop everything with:
 sh scripts/stop.sh
 ```
 
+## Both surfaces: desktop app + web UI
+
+DeepSeek Harness has two surfaces that each use their own profile under
+`~/.dsh/profiles/`: the **web UI** (`dsh web`, opens in your browser) and the
+**desktop app**. dsh imports `settings.yaml` into only the *first* profile it
+boots, so to configure **both**:
+
+1. Run `sh scripts/setup.sh` (writes `settings.yaml` with your live models).
+2. Launch each surface you want at least once (the desktop app, and `dsh web`)
+   so each profile folder exists.
+3. Write the provider into every profile at once:
+   ```sh
+   node scripts/configure-dsh.mjs --profiles
+   ```
+   This sets the AgentRouter provider + default model in each profile's
+   `cordis.patch.yml`, merging with any providers already there (e.g. a direct
+   Anthropic one is left untouched).
+4. Quit & reopen the desktop app, and restart `dsh web`, to reload.
+
 ## Models
 
 Whatever your AgentRouter account exposes via `GET /v1/models` is what you get —
@@ -88,7 +107,7 @@ available models**.
 |---|---|
 | `proxy/proxy.mjs` | The User-Agent bridge (no dependencies) |
 | `scripts/setup.sh` | Prompts for the key, stores it, configures dsh |
-| `scripts/configure-dsh.mjs` | Fetches live models + writes the dsh provider into `~/.dsh/settings.yaml` |
+| `scripts/configure-dsh.mjs` | Fetches live models + writes the dsh provider. Default: `~/.dsh/settings.yaml`. `--profiles`: every profile (desktop app + web UI) |
 | `scripts/start.sh` / `stop.sh` | Launch / stop proxy + dsh |
 | `dsh/settings.provider.yaml` | Reference copy of the provider config |
 | `PROMPT.md` | A prompt to hand this repo to an AI coding agent for setup |
